@@ -1,0 +1,18 @@
+<Window x:Class="Photobooth.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Photobooth.Presentation.Views"
+        Title="Photobooth"
+        Width="1280" Height="800"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F0">
+
+    <!--
+        MainWindow là shell thuần tuý — chỉ host MainView.
+        DataContext được gán từ App.xaml.cs và tự động truyền xuống MainView.
+        Mọi UI và logic nằm trong MainView + MainViewModel.
+    -->
+    <views:MainView/>
+
+</Window>

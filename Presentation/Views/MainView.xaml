@@ -1,0 +1,1019 @@
+<UserControl x:Class="Photobooth.Presentation.Views.MainView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:Photobooth.Core.Models"
+             FontFamily="Segoe UI Variable Display, Segoe UI, Arial"
+             Background="#0D1B2A">
+
+    <UserControl.Resources>
+
+        <!-- ============================================================
+             BASE BUTTON TEMPLATE
+             Bo góc 12px, shadow tối. Effect không thể TargetName trong
+             Trigger nên set toàn bộ Effect object lên Border.
+        ============================================================ -->
+        <ControlTemplate x:Key="ModernButtonTemplate" TargetType="Button">
+            <Border x:Name="Bd"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="12"
+                    Padding="{TemplateBinding Padding}">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18"
+                                      ShadowDepth="5"
+                                      Direction="270"
+                                      Color="#000000"
+                                      Opacity="0.35"/>
+                </Border.Effect>
+                <ContentPresenter HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="Bd" Property="Opacity" Value="0.75"/>
+                    <Setter TargetName="Bd" Property="RenderTransform">
+                        <Setter.Value><TranslateTransform Y="2"/></Setter.Value>
+                    </Setter>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Bd" Property="Background" Value="#1E2E45"/>
+                    <Setter TargetName="Bd" Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect BlurRadius="0" ShadowDepth="0" Opacity="0"/>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#3A4E65"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Amber — nút chính -->
+        <Style x:Key="BtnPrimary" TargetType="Button">
+            <Setter Property="Background"      Value="#F59E0B"/>
+            <Setter Property="Foreground"      Value="#FFFFFF"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="FontSize"        Value="17"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template"        Value="{StaticResource ModernButtonTemplate}"/>
+        </Style>
+
+        <!-- Xanh dương — In ảnh -->
+        <Style x:Key="BtnBlue" TargetType="Button">
+            <Setter Property="Background"      Value="#3B82F6"/>
+            <Setter Property="Foreground"      Value="#FFFFFF"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="FontSize"        Value="16"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template"        Value="{StaticResource ModernButtonTemplate}"/>
+        </Style>
+
+        <!-- Đỏ — Chụp lại -->
+        <Style x:Key="BtnDanger" TargetType="Button">
+            <Setter Property="Background"      Value="#EF4444"/>
+            <Setter Property="Foreground"      Value="#FFFFFF"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="FontSize"        Value="16"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template"        Value="{StaticResource ModernButtonTemplate}"/>
+        </Style>
+
+        <!-- Ghost — viền nhạt -->
+        <Style x:Key="BtnGhost" TargetType="Button">
+            <Setter Property="Background"      Value="#1A2D45"/>
+            <Setter Property="Foreground"      Value="#94A3B8"/>
+            <Setter Property="FontWeight"      Value="Medium"/>
+            <Setter Property="FontSize"        Value="14"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush"     Value="#2D4A6E"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"  Value="#223554"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6"/>
+                                <Setter Property="Foreground"                   Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1A2D45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="68"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="80"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================================================================
+             HEADER
+        ================================================================ -->
+        <Border Grid.Row="0"
+                Background="#0A1421"
+                BorderBrush="#1E3A5F"
+                BorderThickness="0,0,0,1">
+            <Grid Margin="20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT: back button + logo -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+
+                    <Button Style="{StaticResource BtnGhost}"
+                            Command="{Binding BackCommand}"
+                            Width="40" Height="40"
+                            Padding="0"
+                            Margin="0,0,10,0"
+                            Visibility="{Binding CanGoBack,
+                                Converter={StaticResource BoolToVisConverter}}">
+                        <TextBlock Text="&#x2190;"
+                                   FontSize="18"
+                                   Foreground="#94A3B8"
+                                   VerticalAlignment="Center"/>
+                    </Button>
+
+                    <Border Width="36" Height="36"
+                            CornerRadius="8"
+                            Background="#F59E0B"
+                            Margin="0,0,12,0">
+                        <TextBlock Text="PB"
+                                   Foreground="#FFFFFF"
+                                   FontWeight="Bold"
+                                   FontSize="15"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Photobooth"
+                                   Foreground="#FFFFFF"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"/>
+                        <TextBlock Text="Professional Studio"
+                                   Foreground="#4B6484"
+                                   FontSize="10"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- CENTER: step label hoặc shot dots khi đang chụp -->
+                <StackPanel Grid.Column="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                    <!-- Step label (ẩn khi đang chụp) -->
+                    <TextBlock Text="{Binding StepLabel}"
+                               Foreground="#64849C"
+                               FontSize="13"
+                               FontWeight="Medium"
+                               HorizontalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCapturing}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Shot dots (hiện chỉ khi đang chụp) -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCapturing}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+
+                        <!-- Dot 1: luôn hiện -->
+                        <Ellipse Width="10" Height="10" Margin="5,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="#1E3A5F"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="1">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="2">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="3">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="4">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+
+                        <!-- Dot 2: luôn hiện -->
+                        <Ellipse Width="10" Height="10" Margin="5,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="#1E3A5F"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="2">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="3">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="4">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+
+                        <!-- Dot 3: hiện khi PhotoCount >= 3 -->
+                        <Ellipse Width="10" Height="10" Margin="5,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill"       Value="#1E3A5F"/>
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding PhotoCount}" Value="3">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding PhotoCount}" Value="4">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="3">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="4">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+
+                        <!-- Dot 4: hiện khi PhotoCount == 4 -->
+                        <Ellipse Width="10" Height="10" Margin="5,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill"       Value="#1E3A5F"/>
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding PhotoCount}" Value="4">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CurrentShot}" Value="4">
+                                            <Setter Property="Fill" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- RIGHT: status pill -->
+                <Border Grid.Column="2"
+                        Background="#132030"
+                        CornerRadius="20"
+                        Padding="14,6"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7"
+                                 Fill="#10B981"
+                                 VerticalAlignment="Center"
+                                 Margin="0,0,7,0"/>
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   Foreground="#94A3B8"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   MaxWidth="300"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ================================================================
+             CONTENT — 5 panels chồng nhau, chỉ 1 panel visible tại 1 thời điểm
+        ================================================================ -->
+        <Grid Grid.Row="1">
+
+            <!-- ========================
+                 PANEL 1: Chọn số ảnh
+            ======================== -->
+            <Grid Visibility="{Binding IsSelectFrame,
+                      Converter={StaticResource BoolToVisConverter}}">
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                    <TextBlock Text="Chọn số ảnh"
+                               Foreground="#FFFFFF"
+                               FontSize="30"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,8"/>
+                    <TextBlock Text="Bộ ảnh của bạn sẽ có bao nhiêu tấm?"
+                               Foreground="#4B6484"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,44"/>
+
+                    <!-- 3 cards: 2 ảnh / 3 ảnh / 4 ảnh -->
+                    <ItemsControl ItemsSource="{Binding FrameOptions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:FrameOption}">
+                                <Button Width="210" Height="290"
+                                        Margin="14,0"
+                                        Cursor="Hand"
+                                        BorderThickness="0"
+                                        Command="{Binding DataContext.SelectFrameCommand,
+                                            RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd"
+                                                    Background="#0E1F35"
+                                                    BorderBrush="#1E3A5F"
+                                                    BorderThickness="1"
+                                                    CornerRadius="18"
+                                                    Padding="20">
+                                                <StackPanel HorizontalAlignment="Center">
+
+                                                    <!-- Strip visual -->
+                                                    <Border Background="#06111E"
+                                                            CornerRadius="8"
+                                                            Padding="10,12"
+                                                            HorizontalAlignment="Center"
+                                                            Width="80"
+                                                            Margin="0,0,0,18">
+                                                        <StackPanel>
+                                                            <!-- Ảnh 1 + 2: luôn hiện -->
+                                                            <Rectangle Width="60" Height="34" RadiusX="4" RadiusY="4"
+                                                                       Fill="#1E3A5F" Margin="0,3"/>
+                                                            <Rectangle Width="60" Height="34" RadiusX="4" RadiusY="4"
+                                                                       Fill="#1E3A5F" Margin="0,3"/>
+                                                            <!-- Ảnh 3: hiện khi PhotoCount >= 3 -->
+                                                            <Rectangle Width="60" Height="34" RadiusX="4" RadiusY="4"
+                                                                       Fill="#1E3A5F" Margin="0,3">
+                                                                <Rectangle.Style>
+                                                                    <Style TargetType="Rectangle">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding PhotoCount}" Value="3">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding PhotoCount}" Value="4">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Rectangle.Style>
+                                                            </Rectangle>
+                                                            <!-- Ảnh 4: hiện khi PhotoCount == 4 -->
+                                                            <Rectangle Width="60" Height="34" RadiusX="4" RadiusY="4"
+                                                                       Fill="#1E3A5F" Margin="0,3">
+                                                                <Rectangle.Style>
+                                                                    <Style TargetType="Rectangle">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding PhotoCount}" Value="4">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Rectangle.Style>
+                                                            </Rectangle>
+                                                        </StackPanel>
+                                                    </Border>
+
+                                                    <!-- Số ảnh lớn -->
+                                                    <TextBlock Text="{Binding PhotoCount}"
+                                                               Foreground="#F59E0B"
+                                                               FontSize="44"
+                                                               FontWeight="Bold"
+                                                               HorizontalAlignment="Center"
+                                                               Margin="0,0,0,4"/>
+
+                                                    <TextBlock Text="{Binding Name}"
+                                                               Foreground="#FFFFFF"
+                                                               FontSize="16"
+                                                               FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center"
+                                                               Margin="0,0,0,6"/>
+
+                                                    <TextBlock Text="{Binding Subtitle}"
+                                                               Foreground="#4B6484"
+                                                               FontSize="11"
+                                                               HorizontalAlignment="Center"
+                                                               TextWrapping="Wrap"
+                                                               TextAlignment="Center"
+                                                               MaxWidth="160"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background"  Value="#122336"/>
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#F59E0B"/>
+                                                    <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#091520"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+
+            <!-- ========================
+                 PANEL 2: Chọn khung
+            ======================== -->
+            <Grid Visibility="{Binding IsSelectTemplate,
+                      Converter={StaticResource BoolToVisConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0"
+                            HorizontalAlignment="Center"
+                            Margin="0,22,0,18">
+                    <TextBlock Text="Chọn khung ảnh"
+                               Foreground="#FFFFFF"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Khung sẽ được in kèm bộ ảnh của bạn"
+                               Foreground="#4B6484"
+                               FontSize="13"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              Padding="24,0,24,16">
+                    <ItemsControl ItemsSource="{Binding TemplateOptions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:TemplateOption}">
+                                <Button Width="160" Height="200"
+                                        Margin="8"
+                                        Cursor="Hand"
+                                        BorderThickness="0"
+                                        Command="{Binding DataContext.SelectTemplateCommand,
+                                            RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd"
+                                                    Background="#0E1F35"
+                                                    BorderBrush="#1E3A5F"
+                                                    BorderThickness="1"
+                                                    CornerRadius="12">
+                                                <Grid>
+                                                    <!-- Clip nội dung vào bo góc -->
+                                                    <Border CornerRadius="11" ClipToBounds="True">
+                                                        <Grid>
+                                                            <!-- Nền tối cho mọi item -->
+                                                            <Border Background="#06111E"/>
+
+                                                            <!-- Placeholder "Không có khung" — chỉ hiện khi IsDefault -->
+                                                            <StackPanel HorizontalAlignment="Center"
+                                                                        VerticalAlignment="Center">
+                                                                <StackPanel.Style>
+                                                                    <Style TargetType="StackPanel">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </StackPanel.Style>
+                                                                <TextBlock Text="&#x2205;"
+                                                                           FontSize="42"
+                                                                           Foreground="#1E3A5F"
+                                                                           HorizontalAlignment="Center"/>
+                                                                <TextBlock Text="Không có khung"
+                                                                           Foreground="#2A4A6E"
+                                                                           FontSize="12"
+                                                                           HorizontalAlignment="Center"
+                                                                           Margin="0,6,0,0"/>
+                                                            </StackPanel>
+
+                                                            <!-- Thumbnail ảnh template — hiện khi không phải default -->
+                                                            <Image Source="{Binding Thumbnail}"
+                                                                   Stretch="UniformToFill">
+                                                                <Image.Style>
+                                                                    <Style TargetType="Image">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Image.Style>
+                                                            </Image>
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <!-- Tên template ở dưới -->
+                                                    <Border VerticalAlignment="Bottom"
+                                                            Background="#CC06111E"
+                                                            CornerRadius="0,0,11,11"
+                                                            Padding="8,6">
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   Foreground="#FFFFFF"
+                                                                   FontSize="11"
+                                                                   FontWeight="SemiBold"
+                                                                   HorizontalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush"     Value="#F59E0B"/>
+                                                    <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#091520"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ========================
+                 PANEL 3: Chụp hình
+            ======================== -->
+            <Grid Visibility="{Binding IsCapturing,
+                      Converter={StaticResource BoolToVisConverter}}">
+                <Grid Margin="24,18,24,14">
+
+                    <!-- Shadow ngoài -->
+                    <Border CornerRadius="16"
+                            Background="#000000"
+                            ClipToBounds="False">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="40"
+                                              ShadowDepth="12"
+                                              Direction="270"
+                                              Color="#000000"
+                                              Opacity="0.6"/>
+                        </Border.Effect>
+                    </Border>
+
+                    <!-- Live view + overlays -->
+                    <Border CornerRadius="16"
+                            ClipToBounds="True"
+                            Background="#0A0A0A">
+                        <Grid>
+
+                            <!-- Camera feed -->
+                            <Image Source="{Binding LiveViewImage}"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="LowQuality"/>
+
+                            <!-- No signal -->
+                            <StackPanel HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding LiveViewImage,
+                                            Converter={StaticResource NullToVisConverter}}">
+                                <TextBlock Text="Chưa kết nối camera"
+                                           Foreground="#2A3F55"
+                                           FontSize="20"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"/>
+                                <TextBlock Text="Kiểm tra cáp USB và bật máy ảnh"
+                                           Foreground="#1A2D45"
+                                           FontSize="13"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+
+                            <!-- Countdown overlay -->
+                            <Border Background="#88000000"
+                                    Visibility="{Binding IsCountingDown,
+                                        Converter={StaticResource BoolToVisConverter}}"
+                                    IsHitTestVisible="False">
+                                <TextBlock Text="{Binding CountdownText}"
+                                           Foreground="#FFFFFF"
+                                           FontSize="200"
+                                           FontWeight="Light"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Opacity="0.95"/>
+                            </Border>
+
+                            <!-- Badge số ảnh -->
+                            <Border HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Margin="0,14,14,0"
+                                    Background="#CC000000"
+                                    CornerRadius="20"
+                                    Padding="12,5">
+                                <TextBlock Foreground="#FFFFFF"
+                                           FontSize="13"
+                                           FontWeight="SemiBold">
+                                    <Run Text="{Binding CurrentShot, Mode=OneWay}"/>
+                                    <Run Text=" / "/>
+                                    <Run Text="{Binding PhotoCount, Mode=OneWay}"
+                                         Foreground="#94A3B8"/>
+                                </TextBlock>
+                            </Border>
+
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- ========================
+                 PANEL 4: Chọn hình
+            ======================== -->
+            <Grid Visibility="{Binding IsSelectPhotos,
+                      Converter={StaticResource BoolToVisConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="3*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT: lưới thumbnail toggle -->
+                <Border Grid.Column="0"
+                        Background="#0A1421"
+                        BorderBrush="#1E3A5F"
+                        BorderThickness="0,0,1,0"
+                        Padding="20">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="Chọn ảnh bạn muốn giữ lại"
+                                   Foreground="#94A3B8"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,14"/>
+
+                        <ScrollViewer Grid.Row="1"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding CapturedPhotos}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:SelectablePhoto}">
+                                        <Button Margin="5"
+                                                Padding="0"
+                                                BorderThickness="0"
+                                                Background="Transparent"
+                                                Cursor="Hand"
+                                                Command="{Binding DataContext.TogglePhotoCommand,
+                                                    RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Bd"
+                                                            CornerRadius="8"
+                                                            ClipToBounds="True"
+                                                            BorderThickness="2"
+                                                            BorderBrush="Transparent">
+                                                        <Grid>
+                                                            <Image Source="{Binding Thumbnail}"
+                                                                   Stretch="UniformToFill"
+                                                                   Height="115"/>
+
+                                                            <!-- Dim khi không chọn -->
+                                                            <Border Background="#AA000000">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                            </Border>
+
+                                                            <!-- Checkmark khi đã chọn -->
+                                                            <Border Background="#8010B981"
+                                                                    Visibility="{Binding IsSelected,
+                                                                        Converter={StaticResource BoolToVisConverter}}">
+                                                                <TextBlock Text="&#x2713;"
+                                                                           FontSize="28"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="#FFFFFF"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </Grid>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#10B981"/>
+                                                        </DataTrigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- RIGHT: xem trước strip đã ghép -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="Xem trước kết quả"
+                               Foreground="#94A3B8"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               Margin="0,20,0,14"/>
+
+                    <!-- Khung ảnh giấy trắng -->
+                    <Border Grid.Row="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Background="#FFFFFF"
+                            CornerRadius="4"
+                            Padding="10,12">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="30"
+                                              ShadowDepth="10"
+                                              Direction="270"
+                                              Color="#000000"
+                                              Opacity="0.55"/>
+                        </Border.Effect>
+                        <Image Source="{Binding ComposedPreview}"
+                               Stretch="Uniform"
+                               MaxHeight="440"
+                               MaxWidth="250"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+
+                    <TextBlock Grid.Row="2"
+                               Text="Nhấn vào ảnh để bật / tắt lựa chọn"
+                               Foreground="#2D4A6E"
+                               FontSize="11"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,12"/>
+                </Grid>
+            </Grid>
+
+            <!-- ========================
+                 PANEL 5: In ảnh
+            ======================== -->
+            <Grid Visibility="{Binding IsPrinting,
+                      Converter={StaticResource BoolToVisConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Xem trước cuối cùng — giấy ảnh trắng căn giữa -->
+                <Border Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Background="#FFFFFF"
+                        CornerRadius="4"
+                        Padding="12,14">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="40"
+                                          ShadowDepth="14"
+                                          Direction="270"
+                                          Color="#000000"
+                                          Opacity="0.6"/>
+                    </Border.Effect>
+                    <Image Source="{Binding ComposedPreview}"
+                           Stretch="Uniform"
+                           MaxHeight="500"
+                           MaxWidth="290"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+            </Grid>
+
+        </Grid>
+
+        <!-- ================================================================
+             FOOTER — nút hành động thay đổi theo từng bước
+        ================================================================ -->
+        <Border Grid.Row="2"
+                Background="#0A1421"
+                BorderBrush="#1E3A5F"
+                BorderThickness="0,1,0,0"
+                Padding="28,0">
+            <Grid VerticalAlignment="Center">
+
+                <!-- Bước 1: gợi ý click card bên trên -->
+                <TextBlock Foreground="#2D4A6E"
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Text="Nhấn vào một lựa chọn bên trên để tiếp tục">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelectFrame}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Bước 2: nút Quay lại -->
+                <Button Command="{Binding BackCommand}"
+                        Width="160" Height="46"
+                        Padding="0"
+                        HorizontalAlignment="Left"
+                        Content="&#x2190;  Chọn lại số ảnh">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource BtnGhost}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelectTemplate}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Bước 3: thông tin tiến trình -->
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCapturing}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock HorizontalAlignment="Center">
+                        <Run Text="Ảnh " Foreground="#4B6484" FontSize="14"/>
+                        <Run Text="{Binding CurrentShot, Mode=OneWay}"
+                             Foreground="#F59E0B"
+                             FontWeight="Bold"
+                             FontSize="18"/>
+                        <Run Text=" / " Foreground="#94A3B8" FontSize="14"/>
+                        <Run Text="{Binding PhotoCount, Mode=OneWay}"
+                             Foreground="#94A3B8"
+                             FontSize="14"/>
+                    </TextBlock>
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="#2D4A6E"
+                               FontSize="11"
+                               HorizontalAlignment="Center"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Bước 4: Chụp lại + Tiếp theo -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelectPhotos}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                            Style="{StaticResource BtnDanger}"
+                            Command="{Binding BackCommand}"
+                            HorizontalAlignment="Left"
+                            Width="170" Height="50"
+                            Padding="0"
+                            Content="Chụp lại"/>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource BtnPrimary}"
+                            Command="{Binding ProceedToPrintCommand}"
+                            HorizontalAlignment="Right"
+                            Width="200" Height="50"
+                            Padding="0"
+                            Content="Tiếp theo  &#x2192;"/>
+                </Grid>
+
+                <!-- Bước 5: Bắt đầu lại + In ảnh -->
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPrinting}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                            Style="{StaticResource BtnGhost}"
+                            Command="{Binding StartOverCommand}"
+                            HorizontalAlignment="Left"
+                            Width="160" Height="50"
+                            Padding="0"
+                            Content="Bắt đầu lại"/>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource BtnBlue}"
+                            Command="{Binding PrintCommand}"
+                            HorizontalAlignment="Right"
+                            Width="200" Height="50"
+                            Padding="0"
+                            Content="In ảnh"/>
+                </Grid>
+
+            </Grid>
+        </Border>
+
+    </Grid>
+</UserControl>
